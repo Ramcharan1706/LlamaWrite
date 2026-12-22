@@ -6,7 +6,7 @@ import re
 from datetime import datetime
 
 import streamlit as st
-from huggingface_hub import InferenceClient
+from groq import Groq
 from docx import Document
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet
@@ -46,20 +46,20 @@ def get_secret(name: str, default: str = "") -> str:
     return str(value or os.getenv(name, default)).strip()
 
 
-def get_client() -> InferenceClient:
-    token = get_secret("HF_TOKEN")
+def get_client() -> Groq:
+    token = get_secret("GROQ_API_KEY")
     if not token:
         raise RuntimeError(
-            "AI is not configured. Add HF_TOKEN in Streamlit Cloud → "
-            "App settings → Secrets. Never put the token in this Python file."
+            "AI is not configured. Add GROQ_API_KEY in Streamlit Cloud → "
+            "App settings → Secrets. Never put the key in this Python file."
         )
-    return InferenceClient(token=token, timeout=90)
+    return Groq(api_key=token, timeout=90)
 
 
 def ask_ai(prompt: str, system_prompt: str, max_tokens: int, temperature: float) -> str:
-    model = get_secret("HF_MODEL", DEFAULT_MODEL)
+    model = get_secret("GROQ_MODEL", DEFAULT_MODEL)
     client = get_client()
-    result = client.chat_completion(
+    result = client.chat.completions.create(
         model=model,
         messages=[
             {"role": "system", "content": system_prompt},
@@ -186,13 +186,13 @@ st.markdown("""
 with st.sidebar:
     st.title("LlamaWrite")
     st.caption("AI writing workspace")
-    model_name = get_secret("HF_MODEL", DEFAULT_MODEL)
+    model_name = get_secret("GROQ_MODEL", DEFAULT_MODEL)
     st.caption(f"Model: `{model_name}`")
     st.divider()
     st.markdown("**Writing toolkit**")
     st.markdown("- Blog and article drafts\n- Essays and study notes\n- Social media content\n- Rewriting and editing\n- SEO checks and exports")
     st.divider()
-    st.caption("Your AI provider token is read from Streamlit Secrets, never from the source code.")
+    st.caption("Your AI provider key is read from Streamlit Secrets, never from the source code.")
 
 create_tab, improve_tab, repurpose_tab, seo_tab, history_tab = st.tabs(
     ["✍️ Create", "✨ Improve", "🔁 Repurpose", "🔎 SEO Check", "📚 History"]
