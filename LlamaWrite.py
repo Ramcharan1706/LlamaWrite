@@ -14,7 +14,7 @@ from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer
 from xml.sax.saxutils import escape
 
 APP_TITLE = "LlamaWrite AI"
-DEFAULT_MODEL = "deepseek-ai/DeepSeek-V4.1-Flash"
+DEFAULT_MODEL = "openai/gpt-oss-120b"
 
 st.set_page_config(
     page_title=APP_TITLE,
